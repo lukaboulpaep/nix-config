@@ -17,6 +17,7 @@
     enable = true;
     package = claude-code;
     context = ./agents/AGENTS.md;
+    skills = ./agents/skills;
     settings = {
       theme = "auto";
       attribution = {
