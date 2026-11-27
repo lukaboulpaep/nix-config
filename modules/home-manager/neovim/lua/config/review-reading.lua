@@ -33,18 +33,50 @@ function M.wrap_text(text, width)
 end
 
 local function comment_width(buf)
-  local lifecycle = require("codediff.ui.lifecycle")
-  local old, new = lifecycle.get_buffers(vim.api.nvim_get_current_tabpage())
   local width
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local shown = vim.api.nvim_win_get_buf(win)
-    if shown == buf or ((buf == old or buf == new) and (shown == old or shown == new)) then
+    if shown == buf then
       local info = vim.fn.getwininfo(win)[1]
       local available = vim.api.nvim_win_get_width(win) - info.textoff - 4
       width = math.min(width or available, available)
     end
   end
   return math.max(1, width or 76)
+end
+
+local function align_comment_boxes(original, modified)
+  local ns = vim.api.nvim_create_namespace("review")
+  local padding_ns = vim.api.nvim_create_namespace("review_padding")
+  for _, buf in pairs({ original, modified }) do
+    if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_clear_namespace(buf, padding_ns, 0, -1) end
+  end
+  if not original or not modified or not vim.api.nvim_buf_is_valid(original)
+      or not vim.api.nvim_buf_is_valid(modified) then return end
+  local heights = {}
+  for side, buf in ipairs({ original, modified }) do
+    for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
+      local details = mark[4]
+      if details.virt_lines then
+        -- Whole-file notes sit above row zero; inline notes sit below a row.
+        local key = mark[2] .. ":" .. tostring(details.virt_lines_above)
+        local entry = heights[key] or { row = mark[2], above = details.virt_lines_above, 0, 0 }
+        entry[side] = entry[side] + #details.virt_lines
+        heights[key] = entry
+      end
+    end
+  end
+  for _, entry in pairs(heights) do
+    local difference = entry[1] - entry[2]
+    if difference ~= 0 then
+      local target = difference > 0 and modified or original
+      local lines = {}
+      for _ = 1, math.abs(difference) do lines[#lines + 1] = { { "", "Normal" } } end
+      vim.api.nvim_buf_set_extmark(target, padding_ns,
+        math.min(entry.row, vim.api.nvim_buf_line_count(target) - 1), 0,
+        { virt_lines = lines, virt_lines_above = entry.above })
+    end
+  end
 end
 
 -- review.nvim gives every box a minimum inner width of 20 cells. Shrink that
@@ -138,20 +170,19 @@ function M.setup()
     end
     return comments
   end
-  -- Use the same width while rendering boxes and calculating opposite-pane
-  -- padding, so wrapped comments do not knock the code out of alignment.
-  for _, name in ipairs({ "render_for_buffer", "align_buffers" }) do
-    local original = marks[name]
-    marks[name] = function(buf, ...)
-      local previous = width
-      local available = comment_width(buf)
-      width = available
-      local ok, err = pcall(original, buf, ...)
-      width = previous
-      if not ok then error(err) end
-      if name == "render_for_buffer" then shrink_boxes(buf, available) end
-    end
+  local render = marks.render_for_buffer
+  marks.render_for_buffer = function(buf, ...)
+    local previous = width
+    local available = comment_width(buf)
+    width = available
+    local ok, err = pcall(render, buf, ...)
+    width = previous
+    if not ok then error(err) end
+    shrink_boxes(buf, available)
   end
+  -- Each side wraps to its own width. Align using the actual rendered heights,
+  -- including whole-file notes, rather than imposing the narrower pane's width.
+  marks.align_buffers = align_comment_boxes
   vim.api.nvim_create_autocmd("WinResized", {
     group = vim.api.nvim_create_augroup("DesktopReviewReading", { clear = true }),
     callback = function()
