@@ -30,21 +30,28 @@
           name = hostConfig.userName;
         };
       };
-      homeModule = hostConfig: {
-        home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          extraSpecialArgs = {
-            inherit hostConfig;
-            user = inventory.user // {
-              name = hostConfig.userName;
-            };
-            codex = nixpkgs-unstable.legacyPackages.${hostConfig.system}.codex;
-            neovim = nixpkgs-unstable.legacyPackages.${hostConfig.system}.neovim;
+      homeModule =
+        hostConfig:
+        let
+          unstable = import nixpkgs-unstable {
+            inherit (hostConfig) system;
+            config.allowUnfreePackages = [ "claude-code" ];
           };
-          users.${hostConfig.userName} = import hostConfig.homeModule;
+        in
+        {
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            extraSpecialArgs = {
+              inherit hostConfig;
+              user = inventory.user // {
+                name = hostConfig.userName;
+              };
+              inherit (unstable) claude-code codex neovim;
+            };
+            users.${hostConfig.userName} = import hostConfig.homeModule;
+          };
         };
-      };
     in
     {
       nixosConfigurations = builtins.mapAttrs (
