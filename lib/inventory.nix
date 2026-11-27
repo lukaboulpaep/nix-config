@@ -2,7 +2,7 @@
   user = {
     name = "luka";
     fullName = "Luka Boulpaep";
-    email = "lukaboulpaep@outlook.com";
+    email = "luka@boulpaep.be";
   };
 
   nixosHosts = {
