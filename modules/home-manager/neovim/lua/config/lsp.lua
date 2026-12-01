@@ -58,6 +58,7 @@ for name, executable in pairs({
   nixd = "nixd",
   gopls = "gopls",
   terraformls = "terraform-ls",
+  zls = "zls",
 }) do
   if vim.fn.executable(executable) == 1 then
     vim.lsp.enable(name)

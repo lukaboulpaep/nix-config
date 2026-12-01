@@ -4,7 +4,7 @@ let
   treesitter = pkgs.vimPlugins.nvim-treesitter.withPlugins (p: with p; [
     bash css go gomod gosum gowork hcl html javascript json lua luadoc
     markdown markdown_inline nix python qmljs query terraform tsx typescript
-    vim vimdoc yaml
+    vim vimdoc yaml zig
   ]);
   withDependencies = plugin: [ plugin ] ++ lib.concatMap withDependencies (plugin.dependencies or [ ]);
   treesitterRuntime = pkgs.symlinkJoin {
