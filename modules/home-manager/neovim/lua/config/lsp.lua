@@ -21,10 +21,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
       return
     end
 
-    if client:supports_method("textDocument/completion") then
-      vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
-    end
-
     local telescope = require("telescope.builtin")
     for keys, mapping in pairs({
       gd = { telescope.lsp_definitions, "Go to definition" },
