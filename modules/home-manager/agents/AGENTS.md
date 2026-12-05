@@ -1,7 +1,3 @@
-# Packaging
-
-Never use Flatpak. Use native Nix packages for Linux applications.
-
 # Writing
 
 Apply these defaults to all human-facing output, including replies, progress
