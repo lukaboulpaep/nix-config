@@ -35,5 +35,8 @@ require("neo-tree").setup({
     -- Changing the sidebar's root should not change the project working directory.
     bind_to_cwd = false,
     follow_current_file = { enabled = true },
+    -- Match filter words against full paths so subtrees can be searched from the root.
+    find_by_full_path_words = true,
+    search_limit = 200,
   },
 })
