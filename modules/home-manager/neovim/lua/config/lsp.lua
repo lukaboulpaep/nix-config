@@ -44,6 +44,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set("n", "<leader>f", function()
       vim.lsp.buf.format({ async = true })
     end, { buffer = event.buf, desc = "Format buffer" })
+
+    if client:supports_method("textDocument/formatting") then
+      vim.api.nvim_create_autocmd("BufWritePre", {
+        group = vim.api.nvim_create_augroup("editor-lsp-format-" .. event.buf, { clear = true }),
+        buffer = event.buf,
+        callback = function()
+          vim.lsp.buf.format({ bufnr = event.buf, timeout_ms = 2000 })
+        end,
+      })
+    end
   end,
 })
 
