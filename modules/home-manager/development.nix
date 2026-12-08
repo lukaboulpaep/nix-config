@@ -26,9 +26,8 @@
         allowUnsandboxedCommands = true;
       };
       permissions = {
-        # TODO: add blockWritesOutsideWorkingDirectories once Claude Code is at
-        # v2.1.314 or later.
         blockReadsOutsideWorkingDirectories = true;
+        blockWritesOutsideWorkingDirectories = true;
         ask = [
           "Bash(git push *)"
           "Bash(terraform apply *)"
