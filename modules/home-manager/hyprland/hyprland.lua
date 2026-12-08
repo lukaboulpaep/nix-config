@@ -47,7 +47,7 @@ hl.config({
     },
     input = {
         kb_layout = vars.keyboardLayout .. ",us",
-        kb_variant = ",intl",
+        kb_variant = ",altgr-intl",
     },
     general = {
         layout = "dwindle",
