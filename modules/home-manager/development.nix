@@ -16,6 +16,8 @@
     skills = ./agents/skills;
     settings = {
       theme = "auto";
+      feedbackDrafts = "off";
+      feedbackSurveyRate = 0;
       attribution = {
         commit = "";
         pr = "";
