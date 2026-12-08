@@ -35,6 +35,29 @@
         blockReadsOutsideWorkingDirectories = true;
         ask = [
           "Bash(git push *)"
+          "Bash(terraform apply *)"
+          "Bash(terraform destroy *)"
+          "Bash(terraform import *)"
+          "Bash(gh issue create *)"
+          "Bash(gh issue close *)"
+          "Bash(gh issue reopen *)"
+          "Bash(gh issue edit *)"
+          "Bash(gh issue delete *)"
+          "Bash(gh issue comment *)"
+          "Bash(gh pr create *)"
+          "Bash(gh pr merge *)"
+          "Bash(gh pr close *)"
+          "Bash(gh pr reopen *)"
+          "Bash(gh pr edit *)"
+          "Bash(gh pr review *)"
+          "Bash(gh pr comment *)"
+          "Bash(gh release create *)"
+          "Bash(gh release delete *)"
+          "Bash(gh repo create *)"
+          "Bash(gh repo delete *)"
+          "Bash(gh repo fork *)"
+          "Bash(gh run rerun *)"
+          "Bash(gh run cancel *)"
         ];
       };
     };
