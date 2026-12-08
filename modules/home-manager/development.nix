@@ -1,17 +1,13 @@
 {
   claude-code,
-  codex,
   pkgs,
   user,
   ...
 }:
 {
   home.packages = [
-    codex
     pkgs.lazygit
   ];
-
-  home.file.".codex/AGENTS.md".source = ./agents/AGENTS.md;
 
   programs.claude-code = {
     enable = true;

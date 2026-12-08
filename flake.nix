@@ -47,7 +47,7 @@
               user = inventory.user // {
                 name = hostConfig.userName;
               };
-              inherit (unstable) claude-code codex neovim;
+              inherit (unstable) claude-code neovim;
             };
             users.${hostConfig.userName} = import hostConfig.homeModule;
           };
