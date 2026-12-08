@@ -1,5 +1,6 @@
 { pkgs, ... }:
 {
+  nixpkgs.config.allowUnfreePackages = [ "apple_cursor" ];
   programs.hyprland.enable = true;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;

@@ -17,6 +17,11 @@ if modeFile then
 end
 local palette = theme.palettes[mode]
 
+hl.env("XCURSOR_THEME", vars.cursor.name)
+hl.env("XCURSOR_SIZE", tostring(vars.cursor.size))
+hl.env("HYPRCURSOR_THEME", vars.cursor.name)
+hl.env("HYPRCURSOR_SIZE", tostring(vars.cursor.size))
+
 hl.on("hyprland.start", function()
     hl.exec_cmd(vars.shellCommand)
 end)

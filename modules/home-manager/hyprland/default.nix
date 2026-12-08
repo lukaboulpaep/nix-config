@@ -31,6 +31,14 @@ in
     barRunner
     startBar
   ];
+  home.pointerCursor = {
+    package = pkgs.apple-cursor;
+    name = "macOS";
+    size = 22;
+    gtk.enable = true;
+    hyprcursor.enable = true;
+  };
+
   programs.quickshell.enable = true;
   systemd.user.services.quickshell = {
     Unit.Description = "Desktop bar with NetworkManager recovery";
@@ -110,6 +118,9 @@ in
     -- Change machine preferences in /etc/nixos/lib/inventory.nix instead.
     return {
         keyboardLayout = ${builtins.toJSON hostConfig.keyboardLayout},
+        cursor = ${
+          lib.generators.toLua { } { inherit (config.home.pointerCursor) name size; }
+        },
         shellCommand = ${builtins.toJSON (lib.getExe startBar)},
         theme = ${lib.generators.toLua { } (import ../../../lib/theme.nix)},
     }
