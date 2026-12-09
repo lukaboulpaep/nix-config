@@ -1,5 +1,6 @@
 {
   claude-code,
+  config,
   pkgs,
   user,
   ...
@@ -18,6 +19,7 @@
       theme = "auto";
       feedbackDrafts = "off";
       feedbackSurveyRate = 0;
+      env.GIT_CONFIG_GLOBAL = "${config.xdg.configFile."git/config".source}";
       attribution = {
         commit = "";
         pr = "";
