@@ -20,9 +20,12 @@ PanelWindow {
     property bool systemOpened: false
     signal connectionsRequested
     property bool connectionsOpened: false
+    signal keyboardRequested
+    property bool keyboardOpened: false
     signal batteryRequested
     property bool batteryOpened: false
     required property var metrics
+    required property var keyboard
     required property var workspaceEntries
     property url wallpaperSource: ""
 
@@ -52,6 +55,7 @@ PanelWindow {
     }
     function menuAnchorCenter(name) {
         const group = ({
+                keyboard: keyboardGroup,
                 audio: audioGroup,
                 brightness: brightnessGroup,
                 system: systemGroup,
@@ -112,6 +116,10 @@ PanelWindow {
         }
         Region {
             item: workspaceGroup
+            radius: bar.cornerRadius
+        }
+        Region {
+            item: keyboardGroup.visible ? keyboardGroup : null
             radius: bar.cornerRadius
         }
         Region {
@@ -301,6 +309,44 @@ PanelWindow {
                 verticalCenter: parent.verticalCenter
             }
             spacing: 6
+
+            Group {
+                id: keyboardGroup
+                visible: bar.keyboard.layouts.length > 1
+                horizontalPadding: 0
+                Button {
+                    id: keyboardButton
+                    implicitWidth: keyboardIndicator.implicitWidth + 20
+                    height: bar.surfaceHeight
+                    horizontalPadding: 10
+                    verticalPadding: 2
+                    hoverEnabled: true
+                    Accessible.name: "Open keyboard layouts"
+                    Accessible.description: bar.keyboard.keymap
+                    background: Rectangle {
+                        radius: bar.cornerRadius
+                        antialiasing: true
+                        color: Qt.rgba(bar.textColor.r, bar.textColor.g, bar.textColor.b, keyboardButton.down ? 0.16 : bar.keyboardOpened ? 0.12 : keyboardButton.hovered ? 0.08 : 0)
+                        border.width: keyboardButton.visualFocus ? 1 : 0
+                        border.color: Qt.rgba(bar.textColor.r, bar.textColor.g, bar.textColor.b, 0.5)
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 120
+                            }
+                        }
+                    }
+                    contentItem: Indicator {
+                        id: keyboardIndicator
+                        icon: ""
+                        label: bar.keyboard.active?.label ?? "—"
+                        description: bar.keyboard.keymap
+                    }
+                    HoverHandler {
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    onClicked: bar.keyboardRequested()
+                }
+            }
 
             Group {
                 id: connectionGroup

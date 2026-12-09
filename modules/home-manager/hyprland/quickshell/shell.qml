@@ -10,12 +10,13 @@ import "system" as System
 import "battery" as Battery
 import "connections" as NetworkControls
 import "displays" as Displays
+import "keyboard" as Keyboard
 
 ShellRoot {
     id: shell
     property alias desktopTheme: theme
     // Match the bar's left-to-right order so page motion follows the chosen icon.
-    readonly property var menus: [settings, displaysMenu, connectionsMenu, batteryMenu, systemMenu, brightnessMenu, audioMenu]
+    readonly property var menus: [settings, displaysMenu, keyboardMenu, connectionsMenu, batteryMenu, systemMenu, brightnessMenu, audioMenu]
     property int switchRequest: 0
     property var pendingMenu: null
     function menuAnchorCenter(targetScreen, name) {
@@ -79,6 +80,9 @@ ShellRoot {
     }
     Displays.DisplayService {
         id: displayService
+    }
+    Keyboard.KeyboardService {
+        id: keyboardService
     }
     WorkspaceService {
         id: workspaceService
@@ -149,6 +153,16 @@ ShellRoot {
             shell.claimMenu(connectionsMenu)
     }
 
+    Keyboard.KeyboardMenu {
+        id: keyboardMenu
+        anchorCenter: shell.menuAnchorCenter(screen, "keyboard")
+        theme: shell.desktopTheme
+        service: keyboardService
+        screen: Quickshell.screens[0]
+        onOpenedChanged: if (opened)
+            shell.claimMenu(keyboardMenu)
+    }
+
     Displays.DisplayMenu {
         id: displaysMenu
         theme: shell.desktopTheme
@@ -170,6 +184,25 @@ ShellRoot {
         function close(): string {
             shell.closeMenu(displaysMenu);
             return "Closed";
+        }
+    }
+
+    IpcHandler {
+        target: "keyboard"
+        function toggle(): string {
+            shell.toggleMenu(keyboardMenu, Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]);
+            return keyboardMenu.opened ? "Opened" : "Closed";
+        }
+        function close(): string {
+            shell.closeMenu(keyboardMenu);
+            return "Closed";
+        }
+        function get(): string {
+            return keyboardService.active?.key ?? "";
+        }
+        function next(): string {
+            keyboardService.next();
+            return "Switching";
         }
     }
 
@@ -318,6 +351,9 @@ ShellRoot {
                 fontSize: theme.fontSize
                 surfaceHeight: theme.barHeight
                 metrics: barMetrics
+                keyboard: keyboardService
+                keyboardOpened: keyboardMenu.opened && keyboardMenu.screen === bar.screen
+                onKeyboardRequested: shell.toggleMenu(keyboardMenu, bar.screen)
                 workspaceEntries: workspaceService.entries
                 wallpaperSource: theme.wallpaperSource
                 displaysOpened: displaysMenu.opened && displaysMenu.screen === bar.screen

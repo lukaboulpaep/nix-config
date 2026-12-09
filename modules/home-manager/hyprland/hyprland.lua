@@ -17,6 +17,28 @@ if modeFile then
 end
 local palette = theme.palettes[mode]
 
+-- Put the bar's last layout first: reloads and new keyboards start on index 0.
+local function layoutKey(entry)
+    return entry.variant ~= "" and entry.layout .. "(" .. entry.variant .. ")" or entry.layout
+end
+local keyboardLayouts = vars.keyboardLayouts
+local layoutFile = io.open(stateHome .. "/desktop-keyboard/layout", "r")
+if layoutFile then
+    local savedLayout = layoutFile:read("*l")
+    layoutFile:close()
+    for index, entry in ipairs(keyboardLayouts) do
+        if layoutKey(entry) == savedLayout then
+            table.insert(keyboardLayouts, 1, table.remove(keyboardLayouts, index))
+            break
+        end
+    end
+end
+local layoutNames, layoutVariants = {}, {}
+for _, entry in ipairs(keyboardLayouts) do
+    table.insert(layoutNames, entry.layout)
+    table.insert(layoutVariants, entry.variant)
+end
+
 hl.env("XCURSOR_THEME", vars.cursor.name)
 hl.env("XCURSOR_SIZE", tostring(vars.cursor.size))
 hl.env("HYPRCURSOR_THEME", vars.cursor.name)
@@ -51,8 +73,8 @@ hl.config({
         movefocus_cycles_fullscreen = true,
     },
     input = {
-        kb_layout = vars.keyboardLayout .. ",us",
-        kb_variant = ",altgr-intl",
+        kb_layout = table.concat(layoutNames, ","),
+        kb_variant = table.concat(layoutVariants, ","),
     },
     general = {
         layout = "dwindle",
@@ -98,7 +120,7 @@ hl.layer_rule({
 -- The menu owns its fade and tile animations.
 hl.layer_rule({
     name = "quickshell-settings",
-    match = { namespace = "^quickshell-(settings|audio|brightness|system|battery|connections|displays)$" },
+    match = { namespace = "^quickshell-(settings|audio|brightness|system|battery|connections|displays|keyboard)$" },
     no_anim = true,
 })
 

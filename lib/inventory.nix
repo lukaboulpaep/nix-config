@@ -15,6 +15,7 @@
       locale = "en_US.UTF-8";
       consoleKeyMap = "uk";
       keyboardLayout = "gb";
+      keyboardLayoutName = "English (UK)";
     };
   };
 
