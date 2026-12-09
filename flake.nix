@@ -12,6 +12,10 @@
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    mattpocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
   };
 
   outputs =
@@ -20,6 +24,7 @@
       nixpkgs-unstable,
       home-manager,
       nix-darwin,
+      mattpocock-skills,
       ...
     }:
     let
@@ -48,6 +53,7 @@
                 name = hostConfig.userName;
               };
               inherit (unstable) claude-code neovim;
+              inherit mattpocock-skills;
             };
             users.${hostConfig.userName} = import hostConfig.homeModule;
           };

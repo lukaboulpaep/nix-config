@@ -1,6 +1,8 @@
 {
   claude-code,
   config,
+  lib,
+  mattpocock-skills,
   pkgs,
   user,
   ...
@@ -14,7 +16,34 @@
     enable = true;
     package = claude-code;
     context = ./agents/AGENTS.md;
-    skills = ./agents/skills;
+    skills = {
+      commit = ./agents/skills/commit;
+    }
+    // lib.genAttrs [
+      "code-review"
+      "codebase-design"
+      "diagnosing-bugs"
+      "domain-modeling"
+      "grill-with-docs"
+      "implement"
+      "implement-spec"
+      "improve-codebase-architecture"
+      "pr"
+      "prototype"
+      "research"
+      "setup-matt-pocock-skills"
+      "tdd"
+      "to-spec"
+      "to-tickets"
+      "wayfinder"
+    ] (name: "${mattpocock-skills}/skills/engineering/${name}")
+    // lib.genAttrs [
+      "grill-me"
+      "grilling"
+      "handoff"
+      "teach"
+      "to-questionnaire"
+    ] (name: "${mattpocock-skills}/skills/productivity/${name}");
     settings = {
       theme = "auto";
       feedbackDrafts = "off";
