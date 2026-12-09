@@ -130,9 +130,8 @@ for _, direction in ipairs({
     hl.bind("ALT + CTRL + " .. direction.key,
         hl.dsp.window.resize({ x = direction.x, y = direction.y, relative = true }), { repeating = true })
 
+    -- SUPER and SUPER + SHIFT with hjkl belong to tmux panes in Ghostty.
     -- Monitor selectors require l/r/u/d, not the full direction names.
-    hl.bind("SUPER + " .. direction.key, hl.dsp.focus({ monitor = direction.direction }))
-    hl.bind("SUPER + SHIFT + " .. direction.key, hl.dsp.workspace.move({ monitor = direction.direction }))
     hl.bind("SUPER + CTRL + " .. direction.key,
         hl.dsp.window.move({ monitor = direction.direction, follow = true }))
 end
