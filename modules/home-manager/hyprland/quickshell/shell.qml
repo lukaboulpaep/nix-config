@@ -11,12 +11,13 @@ import "battery" as Battery
 import "connections" as NetworkControls
 import "displays" as Displays
 import "keyboard" as Keyboard
+import "notifications" as Notifications
 
 ShellRoot {
     id: shell
     property alias desktopTheme: theme
     // Match the bar's left-to-right order so page motion follows the chosen icon.
-    readonly property var menus: [settings, displaysMenu, keyboardMenu, connectionsMenu, batteryMenu, systemMenu, brightnessMenu, audioMenu]
+    readonly property var menus: [settings, displaysMenu, keyboardMenu, connectionsMenu, batteryMenu, systemMenu, brightnessMenu, audioMenu, notificationMenu]
     property int switchRequest: 0
     property var pendingMenu: null
     function menuAnchorCenter(targetScreen, name) {
@@ -83,6 +84,11 @@ ShellRoot {
     }
     Keyboard.KeyboardService {
         id: keyboardService
+    }
+    Notifications.Notifications {
+        id: notificationService
+        theme: shell.desktopTheme
+        historyOpened: notificationMenu.opened
     }
     WorkspaceService {
         id: workspaceService
@@ -163,6 +169,16 @@ ShellRoot {
             shell.claimMenu(keyboardMenu)
     }
 
+    Notifications.NotificationMenu {
+        id: notificationMenu
+        anchorCenter: shell.menuAnchorCenter(screen, "notifications")
+        theme: shell.desktopTheme
+        service: notificationService
+        screen: Quickshell.screens[0]
+        onOpenedChanged: if (opened)
+            shell.claimMenu(notificationMenu)
+    }
+
     Displays.DisplayMenu {
         id: displaysMenu
         theme: shell.desktopTheme
@@ -183,6 +199,18 @@ ShellRoot {
         }
         function close(): string {
             shell.closeMenu(displaysMenu);
+            return "Closed";
+        }
+    }
+
+    IpcHandler {
+        target: "notificationHistory"
+        function toggle(): string {
+            shell.toggleMenu(notificationMenu, Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]);
+            return notificationMenu.opened ? "Opened" : "Closed";
+        }
+        function close(): string {
+            shell.closeMenu(notificationMenu);
             return "Closed";
         }
     }
@@ -354,6 +382,10 @@ ShellRoot {
                 keyboard: keyboardService
                 keyboardOpened: keyboardMenu.opened && keyboardMenu.screen === bar.screen
                 onKeyboardRequested: shell.toggleMenu(keyboardMenu, bar.screen)
+                notificationCount: notificationService.history.length
+                unreadCount: notificationService.unreadCount
+                notificationsOpened: notificationMenu.opened && notificationMenu.screen === bar.screen
+                onNotificationsRequested: shell.toggleMenu(notificationMenu, bar.screen)
                 workspaceEntries: workspaceService.entries
                 wallpaperSource: theme.wallpaperSource
                 displaysOpened: displaysMenu.opened && displaysMenu.screen === bar.screen

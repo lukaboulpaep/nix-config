@@ -21,6 +21,10 @@ PanelWindow {
     signal connectionsRequested
     property bool connectionsOpened: false
     signal keyboardRequested
+    signal notificationsRequested
+    property bool notificationsOpened: false
+    property int notificationCount: 0
+    property int unreadCount: 0
     property bool keyboardOpened: false
     signal batteryRequested
     property bool batteryOpened: false
@@ -57,6 +61,7 @@ PanelWindow {
         const group = ({
                 keyboard: keyboardGroup,
                 audio: audioGroup,
+                notifications: notificationGroup,
                 brightness: brightnessGroup,
                 system: systemGroup,
                 battery: batteryGroup,
@@ -140,6 +145,10 @@ PanelWindow {
         }
         Region {
             item: audioGroup.visible ? audioGroup : null
+            radius: bar.cornerRadius
+        }
+        Region {
+            item: notificationGroup
             radius: bar.cornerRadius
         }
     }
@@ -553,6 +562,99 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                     }
                     onClicked: bar.audioRequested()
+                }
+            }
+
+            Group {
+                id: notificationGroup
+                horizontalPadding: 0
+
+                Button {
+                    id: notificationButton
+                    implicitWidth: notificationContent.implicitWidth + 20
+                    height: bar.surfaceHeight
+                    horizontalPadding: 10
+                    verticalPadding: 2
+                    hoverEnabled: true
+                    Accessible.name: "Open notifications"
+                    Accessible.description: bar.unreadCount > 0 ? bar.unreadCount + " unread" : bar.notificationCount + " notifications"
+                    background: Rectangle {
+                        radius: bar.cornerRadius
+                        antialiasing: true
+                        color: Qt.rgba(bar.textColor.r, bar.textColor.g, bar.textColor.b, notificationButton.down ? 0.16 : bar.notificationsOpened ? 0.12 : notificationButton.hovered ? 0.08 : 0)
+                        border.width: notificationButton.visualFocus ? 1 : 0
+                        border.color: Qt.rgba(bar.textColor.r, bar.textColor.g, bar.textColor.b, 0.5)
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 120
+                            }
+                        }
+                    }
+                    contentItem: Item {
+                        implicitWidth: notificationContent.implicitWidth
+                        implicitHeight: 24
+                        Row {
+                            id: notificationContent
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 5
+                            Text {
+                                id: bell
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: bar.unreadCount > 0 ? "󰂞" : bar.notificationCount > 0 ? "󰂚" : "󰂜"
+                                color: bar.unreadCount > 0 ? "#D6B48C" : bar.textColor
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: bar.unreadCount > 0 ? 15 : 13
+                                transformOrigin: Item.Top
+                                SequentialAnimation {
+                                    id: ring
+                                    loops: 2
+                                    RotationAnimation {
+                                        target: bell
+                                        to: 18
+                                        duration: 70
+                                    }
+                                    RotationAnimation {
+                                        target: bell
+                                        to: -18
+                                        duration: 140
+                                    }
+                                    RotationAnimation {
+                                        target: bell
+                                        to: 0
+                                        duration: 70
+                                    }
+                                }
+                                Connections {
+                                    target: bar
+                                    function onUnreadCountChanged() {
+                                        if (bar.unreadCount > 0)
+                                            ring.restart();
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: bar.unreadCount > 0
+                                width: Math.max(height, unreadLabel.implicitWidth + 10)
+                                height: 16
+                                radius: 8
+                                color: "#D6B48C"
+                                Text {
+                                    id: unreadLabel
+                                    anchors.centerIn: parent
+                                    text: bar.unreadCount > 99 ? "99+" : String(bar.unreadCount)
+                                    color: "#1D1D1D"
+                                    font.family: bar.fontFamily
+                                    font.pixelSize: 11
+                                    font.weight: Font.Bold
+                                }
+                            }
+                        }
+                    }
+                    HoverHandler {
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    onClicked: bar.notificationsRequested()
                 }
             }
         }

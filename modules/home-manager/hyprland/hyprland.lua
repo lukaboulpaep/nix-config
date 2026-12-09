@@ -120,7 +120,7 @@ hl.layer_rule({
 -- The menu owns its fade and tile animations.
 hl.layer_rule({
     name = "quickshell-settings",
-    match = { namespace = "^quickshell-(settings|audio|brightness|system|battery|connections|displays|keyboard)$" },
+    match = { namespace = "^quickshell-(settings|audio|brightness|system|battery|connections|displays|keyboard|notifications|notification-history)$" },
     no_anim = true,
 })
 

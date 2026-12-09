@@ -18,6 +18,21 @@ let
       name = "English (US, international)";
     }
   ];
+  agentNotify = pkgs.writeShellApplication {
+    name = "agent-notify";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.libnotify
+      config.programs.tmux.package
+    ];
+    text = builtins.readFile ./agent-notify.sh;
+  };
+  notifyHook = [
+    {
+      type = "command";
+      command = lib.getExe agentNotify;
+    }
+  ];
   barRunner = pkgs.writeShellApplication {
     name = "desktop-bar";
     runtimeInputs = [
@@ -49,6 +64,16 @@ in
     size = 22;
     gtk.enable = true;
     hyprcursor.enable = true;
+  };
+
+  programs.claude-code.settings.hooks = {
+    Notification = [
+      {
+        matcher = "permission_prompt|elicitation_dialog";
+        hooks = notifyHook;
+      }
+    ];
+    Stop = [ { hooks = notifyHook; } ];
   };
 
   programs.quickshell.enable = true;
@@ -124,6 +149,9 @@ in
       fi
     done
   '';
+
+  xdg.dataFile."desktop-notifications/message.oga".source =
+    "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/message-new-instant.oga";
 
   # The first layout is the built-in keyboard's; the bar returns to it on display unplug.
   xdg.configFile."desktop-keyboard/layouts.json".text = builtins.toJSON keyboardLayouts;

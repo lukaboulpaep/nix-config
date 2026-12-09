@@ -132,6 +132,9 @@ in
       set -g set-clipboard on
       set -g detach-on-destroy off
       set -g renumber-windows on
+      # Desktop notifications match this title to tell which tab is on screen.
+      set -g set-titles on
+      set -g set-titles-string '#S · #I · #W'
       set -g automatic-rename-format '${tabName}'
 
       if-shell '[ "$(desktop-theme get 2>/dev/null)" = light ]' { ${setBarColors lightBar} } { ${setBarColors darkBar} }
