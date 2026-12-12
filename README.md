@@ -9,6 +9,7 @@ NixOS on a ThinkPad machine, with a shared Home Manager environment and a future
 - `home/luka/`: shared personal settings and per-host additions.
 - `lib/inventory.nix`: identity and host metadata.
 - `lib/theme.nix`: shared desktop colors, fonts, and geometry.
+- `pkgs/`: packages that nixpkgs does not provide.
 - `assets/`: fonts, profile pictures, and wallpapers.
 
 ## ThinkPad
