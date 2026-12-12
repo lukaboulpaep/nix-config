@@ -111,6 +111,24 @@ vim.keymap.set("n", keys.export_clipboard, "<Cmd>Review export<CR>", { desc = "C
 vim.keymap.set("n", keys.clear_comments, "<Cmd>Review clear<CR>", { desc = "Archive comments and reset review" })
 vim.keymap.set("n", "<leader>rX", require("config.review-notes").archive, { desc = "Archive comments; keep reviewed files" })
 
+-- review.nvim can miss a diff buffer that CodeDiff swaps in before the session
+-- records it, leaving that pane without its buffer-local toggle.
+local function jump_to_first_hunk()
+  local session = require("codediff.ui.lifecycle").get_session(vim.api.nvim_get_current_tabpage())
+  local changes = session and session.stored_diff_result and session.stored_diff_result.changes
+  if not changes or #changes == 0 then
+    return
+  end
+  local side = vim.api.nvim_get_current_buf() == session.original_bufnr and "original" or "modified"
+  pcall(vim.api.nvim_win_set_cursor, 0, { changes[1][side].start_line, 0 })
+end
+vim.keymap.set("n", keys.toggle_reviewed, function()
+  local explorer = require("review.hooks").get_explorer(vim.api.nvim_get_current_tabpage())
+  if explorer and reviewed.toggle_current(explorer) then
+    vim.defer_fn(jump_to_first_hunk, 100)
+  end
+end, { desc = "Toggle current file reviewed" })
+
 -- review.nvim only maps the diff buffers. In the sidebar, act on the row
 -- under the cursor instead of the file that happened to be open previously.
 vim.api.nvim_create_autocmd("FileType", {
