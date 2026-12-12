@@ -47,12 +47,15 @@ let
     runtimeInputs = [ pkgs.systemd ];
     text = ''
       systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP
-      systemctl --user start quickshell.service
+      systemctl --user start quickshell.service vicinae.service
     '';
   };
 in
 {
-  imports = [ ../desktop-theme.nix ];
+  imports = [
+    ../desktop-theme.nix
+    ./vicinae.nix
+  ];
 
   home.packages = [
     barRunner

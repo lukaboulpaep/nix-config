@@ -117,6 +117,13 @@ hl.layer_rule({
     ignore_alpha = 0.2,
 })
 
+hl.layer_rule({
+    name = "vicinae",
+    match = { namespace = "^vicinae$" },
+    blur = true,
+    ignore_alpha = 0.2,
+})
+
 -- The menu owns its fade and tile animations.
 hl.layer_rule({
     name = "quickshell-settings",
@@ -127,7 +134,9 @@ hl.layer_rule({
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
 hl.bind("SUPER + comma", hl.dsp.exec_cmd("quickshell ipc call settings toggle"))
-hl.bind("SUPER + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+hl.bind("SUPER + space", hl.dsp.exec_cmd("vicinae toggle"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("vicinae deeplink 'vicinae://launch/clipboard/history?toggle=true'"))
+hl.bind("CTRL + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
