@@ -375,6 +375,9 @@ def apply_rules(code):
 
 def restore(snapshot):
     available = {d["name"] for d in monitors()}
+    # A disabled laptop panel can stay missing after resuming without the dock
+    # until a rule enables it. It cannot be unplugged, so always restore it.
+    available |= {d["name"] for d in snapshot["displays"] if d["internal"]}
     if not available:
         # Outputs can disappear briefly while resuming without the dock.
         # Keep the lid snapshot so sync_lid retries when the panel returns.

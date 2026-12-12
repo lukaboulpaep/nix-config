@@ -328,14 +328,17 @@ class TransactionTests(unittest.TestCase):
             self.assertTrue(self.controller.sync_lid())
             restore.assert_called_once()
 
-    def test_resume_without_outputs_keeps_snapshot_until_panel_returns(self):
+    def test_resume_without_outputs_enables_panel_and_keeps_snapshot_until_it_returns(self):
         self.close_lid()
         panel = copy.deepcopy(self.displays[0])
         self.displays = []
         with patch.object(mod, "lid_closed", return_value=False), \
              patch.object(self.controller, "emit"):
-            with self.assertRaisesRegex(RuntimeError, "Waiting for a display"):
+            with patch.object(mod, "apply_rules") as rules, \
+                 self.assertRaisesRegex(RuntimeError, "finish restoring"):
                 self.controller.sync_lid()
+            self.assertIn('["output"]="eDP-1"', rules.call_args.args[0])
+            self.assertIn('["disabled"]=false', rules.call_args.args[0])
             self.assertIsNotNone(self.controller.lid_snapshot)
             self.assertTrue((self.directory / "lid.json").exists())
 
