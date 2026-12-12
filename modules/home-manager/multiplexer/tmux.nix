@@ -129,6 +129,8 @@ in
     focusEvents = true;
     extraConfig = ''
       set -ga terminal-features ',xterm-ghostty:RGB:clipboard:extkeys'
+      set -s extended-keys on
+      set -s extended-keys-format csi-u
       set -g set-clipboard on
       set -g detach-on-destroy off
       set -g renumber-windows on
