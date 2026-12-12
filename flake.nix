@@ -72,6 +72,19 @@
           ];
         }
       ) inventory.nixosHosts;
+      packages.x86_64-linux.update-albion =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        in
+        pkgs.writeShellApplication {
+          name = "update-albion";
+          runtimeInputs = [
+            pkgs.curl
+            pkgs.jq
+            pkgs.libxml2
+          ];
+          text = builtins.readFile ./pkgs/albion-online/update.sh;
+        };
       darwinConfigurations = builtins.mapAttrs (
         hostName: hostConfig:
         nix-darwin.lib.darwinSystem {

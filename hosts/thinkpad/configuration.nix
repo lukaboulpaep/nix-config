@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ../../modules/nixos/base.nix
     ../../modules/nixos/hyprland.nix
+    ../../modules/nixos/albion-online.nix
   ];
 
   users.users.${user.name} = {
