@@ -93,7 +93,6 @@ let
       find "$HOME" -mindepth 1 -maxdepth 1 -name '.*' -print0 \
         | jq --raw-input --slurp \
           --arg theme "desktop-$mode" \
-          --arg albion "''${XDG_DATA_HOME:-$HOME/.local/share}/albion-online" \
           --slurpfile settings ${settings} '
             ($settings[0]) * {
               theme: {
@@ -103,7 +102,7 @@ let
               providers: {
                 files: {
                   preferences: {
-                    excludedIndexingPaths: ((split("\u0000") | map(select(. != ""))) + [$albion])
+                    excludedIndexingPaths: (split("\u0000") | map(select(. != "")))
                   }
                 }
               }
