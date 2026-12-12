@@ -82,6 +82,9 @@ let
 
     # The official script forces software rendering outside SteamOS, which reaches the game.
     unset LIBGL_ALWAYS_SOFTWARE
+    # Nix-wrapped Qt apps like Vicinae pass their own Qt paths to programs they start,
+    # which makes the launcher's bundled Qt load incompatible plugins and abort.
+    unset QT_PLUGIN_PATH QML2_IMPORT_PATH NIXPKGS_QT6_QML_IMPORT_PATH QT_QPA_PLATFORMTHEME LD_LIBRARY_PATH
     # The launcher only ships X11 Qt plugins.
     export QT_QPA_PLATFORM=xcb
     # Chromium's sandbox cannot nest inside the FHS environment's namespace.
