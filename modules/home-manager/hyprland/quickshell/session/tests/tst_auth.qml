@@ -73,6 +73,19 @@ TestCase {
         compare(state.checkingPassword, true);
     }
 
+    function test_fingerprint_ending_without_any_scan_falls_back_to_password() {
+        const state = Auth.fingerprintEnded(Auth.initial(true), false);
+        compare(state.fingerprint, "off");
+        compare(Auth.hint(state), "Type your password");
+    }
+
+    function test_listening_continues_after_several_timeouts() {
+        let state = Auth.initial(true);
+        for (let round = 0; round < 3; round++)
+            state = Auth.fingerprintEnded(Auth.fingerprintMessage(state, "Verification timed out", false), false);
+        compare(state.fingerprint, "listening");
+    }
+
     function test_fingerprint_hardware_loss_falls_back_to_password() {
         const state = Auth.fingerprintUnavailable(Auth.initial(true));
         compare(state.fingerprint, "off");

@@ -1,4 +1,3 @@
-# Runs from `wl-paste --watch` on every clipboard change, with the copy on stdin.
 cat > /dev/null
 
 state_dir="${XDG_RUNTIME_DIR:?}/clipboard-expiry"

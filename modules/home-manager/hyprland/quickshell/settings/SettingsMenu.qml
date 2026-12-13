@@ -386,7 +386,6 @@ PanelWindow {
         Page {
             id: fingerprintPanel
             property string selected: ""
-            property string reenrolling: ""
             readonly property var result: fingerprints.result
             function label(finger) {
                 return finger.replace(/-/g, " ").replace(/^./, letter => letter.toUpperCase());
@@ -406,14 +405,6 @@ PanelWindow {
             }
             title: "Fingerprints"
             implicitWidth: 560
-            onResultChanged: {
-                if (result?.kind === "delete" && result.ok && result.finger === reenrolling) {
-                    reenrolling = "";
-                    fingerprints.enroll(result.finger);
-                } else if (result) {
-                    reenrolling = "";
-                }
-            }
             BodyText {
                 width: parent.width
                 text: fingerprints.fingers.length > 0 ? "Choose a finger to add it, or an enrolled one to change it. Enrolled fingers unlock the screen and approve admin prompts." : "Choose a finger to add it. You’ll touch the sensor several times."
@@ -476,9 +467,8 @@ PanelWindow {
                 ActionButton {
                     text: "Re-enroll"
                     onClicked: {
-                        fingerprintPanel.reenrolling = fingerprintPanel.selected;
+                        fingerprints.reenroll(fingerprintPanel.selected);
                         fingerprintPanel.selected = "";
-                        fingerprints.remove(fingerprintPanel.reenrolling);
                     }
                 }
                 ActionButton {

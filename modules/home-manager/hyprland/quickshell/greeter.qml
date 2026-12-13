@@ -24,9 +24,10 @@ ShellRoot {
         busy = true;
         error = "";
         pendingPassword = password;
-        if (Greetd.state !== GreetdState.Inactive)
+        if (Greetd.state === GreetdState.Inactive)
+            Greetd.createSession(session.profile.user);
+        else
             Greetd.cancelSession();
-        Greetd.createSession(session.profile.user);
     }
     function reject(message) {
         busy = false;
@@ -56,6 +57,10 @@ ShellRoot {
 
     Connections {
         target: Greetd
+        function onStateChanged() {
+            if (root.busy && root.pendingPassword !== "" && Greetd.state === GreetdState.Inactive)
+                Greetd.createSession(session.profile.user);
+        }
         function onAuthMessage(message, error, responseRequired, echoResponse) {
             if (responseRequired) {
                 Greetd.respond(root.pendingPassword);

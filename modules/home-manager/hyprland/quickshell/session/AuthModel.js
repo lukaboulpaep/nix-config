@@ -6,6 +6,7 @@ function initial(fingerprintAvailable) {
     return {
         fingerprint: fingerprintAvailable ? "listening" : "off",
         failedScans: 0,
+        fingerprintResponded: false,
         checkingPassword: false,
         unlocked: false,
         error: ""
@@ -17,10 +18,15 @@ function update(state, changes) {
 }
 
 function fingerprintMessage(state, text, isError) {
+    if (/timed out/i.test(text))
+        return update(state, {
+            fingerprintResponded: true
+        });
     if (!isError || !/failed to match/i.test(text))
         return state;
     return update(state, {
         failedScans: state.failedScans + 1,
+        fingerprintResponded: true,
         error: "Fingerprint not recognised"
     });
 }
@@ -33,8 +39,10 @@ function fingerprintEnded(state, success) {
         });
     if (state.fingerprint !== "listening")
         return state;
+    const next = state.failedScans >= maxFailedScans ? "exhausted" : state.fingerprintResponded ? "listening" : "off";
     return update(state, {
-        fingerprint: state.failedScans >= maxFailedScans ? "exhausted" : "listening"
+        fingerprint: next,
+        fingerprintResponded: false
     });
 }
 

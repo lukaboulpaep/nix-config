@@ -12,6 +12,7 @@ Scope {
     property int stage: 0
     property string message: ""
     property var result: null
+    property string enrollAfterDelete: ""
     readonly property bool busy: helper.running
 
     function refresh() {
@@ -25,6 +26,12 @@ Scope {
     }
     function remove(name) {
         run("delete", ["delete", name], name);
+    }
+    function reenroll(name) {
+        if (helper.running)
+            return;
+        enrollAfterDelete = name;
+        remove(name);
     }
     function cancel() {
         if (helper.running && operation !== "")
@@ -76,9 +83,13 @@ Scope {
         }
         onExited: {
             const finished = service.operation;
+            const next = service.enrollAfterDelete;
             service.operation = "";
+            service.enrollAfterDelete = "";
             if (finished === "enroll")
-                service.refresh();
+                Qt.callLater(service.refresh);
+            else if (finished === "delete" && next && service.result?.ok)
+                Qt.callLater(service.enroll, next);
         }
     }
 }
