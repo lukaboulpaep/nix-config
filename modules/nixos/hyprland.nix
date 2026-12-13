@@ -38,6 +38,4 @@
       '';
     })
   ];
-  # The Home Manager Hyprlock package needs a PAM service to authenticate.
-  security.pam.services.hyprlock = { };
 }

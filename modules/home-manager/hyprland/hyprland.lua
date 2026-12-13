@@ -66,6 +66,7 @@ hl.config({
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         background_color = palette.background,
+        allow_session_lock_restore = true,
     },
     binds = {
         -- Alt navigation and window moves stay on the current monitor.
@@ -136,7 +137,9 @@ hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
 hl.bind("SUPER + comma", hl.dsp.exec_cmd("quickshell ipc call settings toggle"))
 hl.bind("SUPER + space", hl.dsp.exec_cmd("vicinae toggle"))
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("vicinae deeplink 'vicinae://launch/clipboard/history?toggle=true'"))
-hl.bind("CTRL + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+hl.bind("CTRL + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { locked = true })
+hl.bind("SUPER + L", hl.dsp.exec_cmd("desktop-lock"))
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("desktop-lock"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))

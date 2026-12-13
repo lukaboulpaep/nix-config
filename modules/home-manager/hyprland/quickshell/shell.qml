@@ -12,6 +12,7 @@ import "connections" as NetworkControls
 import "displays" as Displays
 import "keyboard" as Keyboard
 import "notifications" as Notifications
+import "session" as Session
 
 ShellRoot {
     id: shell
@@ -78,6 +79,9 @@ ShellRoot {
     }
     Theme {
         id: theme
+    }
+    Session.PolkitPrompt {
+        theme: shell.desktopTheme
     }
     Displays.DisplayService {
         id: displayService
@@ -321,7 +325,7 @@ ShellRoot {
         }
         function openPage(page: string): string {
             const session = ["lock", "suspend", "reboot", "poweroff"].includes(page);
-            if (!session && !["", "appearance", "bluetooth", "system", "information"].includes(page))
+            if (!session && !["", "appearance", "bluetooth", "fingerprints", "information"].includes(page))
                 return "Unknown settings page";
             settings.openOn(Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]);
             // This IPC only opens a page; session actions still need a click.

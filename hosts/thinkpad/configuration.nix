@@ -4,6 +4,8 @@
     ./hardware-configuration.nix
     ../../modules/nixos/base.nix
     ../../modules/nixos/hyprland.nix
+    ../../modules/nixos/login.nix
+    ../../modules/nixos/fingerprint.nix
     ../../modules/nixos/albion-online.nix
   ];
 

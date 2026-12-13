@@ -38,6 +38,22 @@ cat ~/.ssh/id_ed25519.pub
 Add the public key to [GitHub](https://github.com/settings/ssh/new), then run
 `git push -u origin fresh-start`. The agent remembers the passphrase for the session.
 
+### Login, lock screen and fingerprints
+
+The ThinkPad starts Hyprland from a Quickshell login screen through greetd.
+Activating greetd ends a session started from a TTY, so apply the first
+switch to it with a reboot:
+
+```sh
+sudo nixos-rebuild boot --flake .#thinkpad && systemctl reboot
+```
+
+The first login after boot needs your password, which also unlocks the
+keyring. Afterwards, the lock screen (`SUPER + L`, the power button, or
+closing the lid), `sudo` and admin prompts accept an enrolled fingerprint.
+Enroll fingers from Settings → Fingerprints. Set `fingerprint = true` in
+`lib/inventory.nix` only for hosts with a reader.
+
 ## MacBook
 
 The scaffold is inactive and serves as a placeholder for the future.

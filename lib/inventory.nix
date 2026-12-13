@@ -16,6 +16,7 @@
       consoleKeyMap = "uk";
       keyboardLayout = "gb";
       keyboardLayoutName = "English (UK)";
+      fingerprint = true;
     };
   };
 

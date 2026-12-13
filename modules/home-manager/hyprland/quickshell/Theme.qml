@@ -2,12 +2,13 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Io
+import "session/SessionState.js" as State
 
 Scope {
     id: theme
 
     readonly property var tokens: JSON.parse(tokenFile.text())
-    readonly property string mode: ["light", "dark"].includes(modeFile.text().trim()) ? modeFile.text().trim() : tokens.defaultMode
+    readonly property string mode: State.colorMode(modeFile.text(), tokens.defaultMode)
     readonly property var palette: tokens.palettes[mode]
     readonly property color barBackground: palette.frame
     // Pond uses Onest and charcoal surfaces. This denser glass treatment
@@ -27,49 +28,14 @@ Scope {
     readonly property int barRadius: 12
 
     readonly property string stateDirectory: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/desktop-theme"
-    readonly property var wallpapers: [
-        {
-            id: "magnolia",
-            name: "Magnolia",
-            prefix: "magnolia-"
-        },
-        {
-            id: "ribbons",
-            name: "Paper ribbons",
-            prefix: "ribbons-"
-        },
-        {
-            id: "ginkgo",
-            name: "Ginkgo",
-            prefix: "ginkgo-"
-        },
-        {
-            id: "dunes",
-            name: "Dunes",
-            prefix: ""
-        },
-        {
-            id: "orbits",
-            name: "Orbits",
-            prefix: "orbits-"
-        },
-        {
-            id: "facets",
-            name: "Facets",
-            prefix: "facets-"
-        }
-    ]
-    readonly property string wallpaperId: {
-        const saved = wallpaperFile.text().trim();
-        return wallpapers.some(wallpaper => wallpaper.id === saved) ? saved : "ginkgo";
-    }
+    readonly property var wallpapers: State.wallpapers
+    readonly property string wallpaperId: State.wallpaperId(wallpaperFile.text())
     readonly property url wallpaperSource: wallpaperUrl(wallpaperId, mode)
     readonly property bool wallpaperSaving: wallpaperWriter.running
     property string wallpaperError: ""
 
     function wallpaperUrl(id: string, colorMode: string): string {
-        const wallpaper = wallpapers.find(entry => entry.id === id) || wallpapers.find(entry => entry.id === "ginkgo");
-        return "file:///etc/nixos/assets/wallpapers/" + wallpaper.prefix + (colorMode === "dark" ? "dark" : "light") + ".png";
+        return State.wallpaperUrl(id, colorMode);
     }
 
     function selectWallpaper(id: string): string {

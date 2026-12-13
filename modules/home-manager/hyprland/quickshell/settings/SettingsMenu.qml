@@ -5,10 +5,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Bluetooth
-import Quickshell.Services.Pipewire
-import Quickshell.Services.UPower
 
 import ".." as BarComponents
+import "../fingerprint" as Fingerprint
 
 PanelWindow {
     id: menu
@@ -24,7 +23,6 @@ PanelWindow {
     property string errorMessage: ""
     property bool lockerAvailable: false
     readonly property var adapter: Bluetooth.defaultAdapter
-    readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     // Gramercy is not distributed in Pond's repo. Use the system serif until
     // the user's chosen, licensed serif is supplied.
     readonly property string titleFontFamily: "serif"
@@ -105,7 +103,7 @@ PanelWindow {
         if (action === "lock") {
             if (!lockerAvailable)
                 return;
-            sessionProcess.command = ["hyprlock"];
+            sessionProcess.command = ["desktop-lock"];
         } else if (["suspend", "reboot", "poweroff"].includes(action)) {
             sessionProcess.command = ["systemctl", action];
         } else
@@ -118,11 +116,14 @@ PanelWindow {
             scene.forceActiveFocus();
             if (!lockerCheck.running)
                 lockerCheck.running = true;
+            fingerprints.refresh();
+        } else {
+            fingerprints.cancel();
         }
     }
     Process {
         id: lockerCheck
-        command: ["sh", "-c", "command -v hyprlock >/dev/null && test -r /etc/pam.d/hyprlock && test -r \"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprlock.conf\""]
+        command: ["sh", "-c", "command -v desktop-lock >/dev/null"]
         onExited: code => {
             menu.lockerAvailable = code === 0;
         }
@@ -140,8 +141,8 @@ PanelWindow {
             }
         }
     }
-    PwObjectTracker {
-        objects: Pipewire.defaultAudioSink ? [Pipewire.defaultAudioSink] : []
+    Fingerprint.FingerprintService {
+        id: fingerprints
     }
     FileView {
         id: hostnameFile
@@ -185,7 +186,7 @@ PanelWindow {
             sourceComponent: ({
                     appearance: appearancePage,
                     bluetooth: bluetoothPage,
-                    system: systemPage,
+                    fingerprints: fingerprintPage,
                     information: informationPage,
                     session: sessionPage
                 })[menu.page] || homePage
@@ -226,14 +227,14 @@ PanelWindow {
                         page: "bluetooth"
                     },
                     {
-                        label: "System",
-                        page: "system"
+                        label: "Fingerprints",
+                        page: "fingerprints"
                     },
                     {
                         label: "Information",
                         page: "information"
                     }
-                ]
+                ].filter(tile => tile.page !== "fingerprints" || fingerprints.available)
                 MenuTile {
                     required property var modelData
                     required property int index
@@ -381,75 +382,127 @@ PanelWindow {
     }
 
     Component {
-        id: systemPage
+        id: fingerprintPage
         Page {
-            title: "System"
+            id: fingerprintPanel
+            property string selected: ""
+            property string reenrolling: ""
+            readonly property var result: fingerprints.result
+            function label(finger) {
+                return finger.replace(/-/g, " ").replace(/^./, letter => letter.toUpperCase());
+            }
+            function resultText() {
+                if (!result)
+                    return "";
+                if (!result.ok)
+                    return result.error;
+                if (result.kind === "enroll")
+                    return label(result.finger) + " added.";
+                if (result.kind === "delete")
+                    return label(result.finger) + " removed.";
+                if (result.kind === "verify")
+                    return result.finger ? "Recognised your " + label(result.finger).toLowerCase() + "." : "Fingerprint recognised.";
+                return "";
+            }
+            title: "Fingerprints"
+            implicitWidth: 560
+            onResultChanged: {
+                if (result?.kind === "delete" && result.ok && result.finger === reenrolling) {
+                    reenrolling = "";
+                    fingerprints.enroll(result.finger);
+                } else if (result) {
+                    reenrolling = "";
+                }
+            }
             BodyText {
-                text: "Sound"
-                color: "#F8F9F9"
+                width: parent.width
+                text: fingerprints.fingers.length > 0 ? "Choose a finger to add it, or an enrolled one to change it. Enrolled fingers unlock the screen and approve admin prompts." : "Choose a finger to add it. You’ll touch the sensor several times."
+            }
+            Fingerprint.HandDiagram {
+                anchors.horizontalCenter: parent.horizontalCenter
+                enrolled: fingerprints.fingers
+                selected: fingerprintPanel.selected
+                active: fingerprints.operation === "enroll" ? fingerprints.finger : ""
+                enabled: !fingerprints.busy
+                accent: "#D6B48C"
+                onFingerClicked: finger => {
+                    fingerprints.clearResult();
+                    if (fingerprints.fingers.includes(finger)) {
+                        fingerprintPanel.selected = fingerprintPanel.selected === finger ? "" : finger;
+                    } else {
+                        fingerprintPanel.selected = "";
+                        fingerprints.enroll(finger);
+                    }
+                }
             }
             Row {
-                spacing: 12
+                visible: fingerprints.operation === "enroll" || fingerprints.operation === "verify"
+                width: parent.width
+                spacing: 16
+                Fingerprint.ProgressRing {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 56
+                    height: 56
+                    value: fingerprints.stages > 0 ? fingerprints.stage / fingerprints.stages : 0
+                    visible: fingerprints.operation === "enroll"
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 180
+                    spacing: 4
+                    BodyText {
+                        text: fingerprints.operation === "enroll" ? "Adding your " + fingerprintPanel.label(fingerprints.finger).toLowerCase() : "Testing your fingerprint"
+                        color: "#F8F9F9"
+                    }
+                    BodyText {
+                        width: parent.width
+                        text: fingerprints.message
+                    }
+                }
                 ActionButton {
-                    width: 90
-                    text: menu.audio?.muted ? "Unmute" : "Mute"
-                    enabled: menu.audio !== null
-                    onClicked: menu.audio.muted = !menu.audio.muted
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Cancel"
+                    onClicked: fingerprints.cancel()
                 }
-                Slider {
-                    id: volume
-                    width: 220
-                    height: 38
-                    from: 0
-                    to: 1
-                    value: menu.audio?.volume ?? 0
-                    enabled: menu.audio !== null
-                    Accessible.name: "Output volume"
-                    onMoved: menu.audio.volume = value
-                    background: Rectangle {
-                        x: volume.leftPadding
-                        y: (volume.height - height) / 2
-                        width: volume.availableWidth
-                        height: 5
-                        radius: 3
-                        color: "#383838"
-                        Rectangle {
-                            width: parent.width * volume.visualPosition
-                            height: parent.height
-                            radius: 3
-                            color: "#D6B48C"
-                        }
-                    }
-                    handle: Rectangle {
-                        x: volume.leftPadding + volume.visualPosition * (volume.availableWidth - width)
-                        y: (volume.height - height) / 2
-                        width: 14
-                        height: 14
-                        radius: 7
-                        color: volume.pressed || volume.visualFocus ? "#D6B48C" : "#F8F9F9"
-                    }
-                }
+            }
+            Row {
+                visible: fingerprintPanel.selected !== "" && !fingerprints.busy
+                spacing: 10
                 BodyText {
-                    y: 11
-                    text: menu.audio ? Math.round(menu.audio.volume * 100) + "%" : "—"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: fingerprintPanel.label(fingerprintPanel.selected)
+                    color: "#F8F9F9"
+                }
+                ActionButton {
+                    text: "Re-enroll"
+                    onClicked: {
+                        fingerprintPanel.reenrolling = fingerprintPanel.selected;
+                        fingerprintPanel.selected = "";
+                        fingerprints.remove(fingerprintPanel.reenrolling);
+                    }
+                }
+                ActionButton {
+                    text: "Delete"
+                    onClicked: {
+                        fingerprints.remove(fingerprintPanel.selected);
+                        fingerprintPanel.selected = "";
+                    }
                 }
             }
             BodyText {
                 width: parent.width
-                text: Pipewire.defaultAudioSink?.description ?? "No audio output is available."
+                visible: text !== "" && !fingerprints.busy
+                text: fingerprintPanel.resultText()
+                color: fingerprintPanel.result?.ok ? "#D6B48C" : "#FE6146"
             }
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: "#303030"
-            }
-            BodyText {
-                text: "Power"
-                color: "#F8F9F9"
-            }
-            BodyText {
-                width: parent.width
-                text: UPower.displayDevice.ready && UPower.displayDevice.isPresent ? Math.round(UPower.displayDevice.percentage * 100) + "% · " + (UPower.onBattery ? "On battery" : "Plugged in") : "Connected to power"
+            ActionButton {
+                text: "Test fingerprint"
+                visible: fingerprints.fingers.length > 0
+                enabled: !fingerprints.busy
+                onClicked: {
+                    fingerprintPanel.selected = "";
+                    fingerprints.verify();
+                }
             }
         }
     }

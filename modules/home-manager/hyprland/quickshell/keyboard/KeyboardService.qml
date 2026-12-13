@@ -13,6 +13,8 @@ Scope {
             return [];
         }
     }
+    property string configPath: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/desktop-keyboard/layouts.json"
+    property bool remember: true
     readonly property string defaultKey: configured.length > 0 ? layoutKey(configured[0].layout, configured[0].variant) : ""
     readonly property string stateDirectory: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/desktop-keyboard"
     property var devicesLayouts: []
@@ -44,7 +46,7 @@ Scope {
         devices.running = true;
     }
     function save(key) {
-        if (key === savedKey || writer.running)
+        if (!remember || key === savedKey || writer.running)
             return;
         savedKey = key;
         writer.command = ["sh", "-c", 'set -eu; mkdir -p "$1"; temporary=$(mktemp "$1/.layout.XXXXXX"); ' + 'trap \'rm -f "$temporary"\' EXIT; printf "%s\\n" "$2" > "$temporary"; mv "$temporary" "$1/layout"', "keyboard-save", stateDirectory, key];
@@ -55,7 +57,7 @@ Scope {
 
     FileView {
         id: configFile
-        path: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/desktop-keyboard/layouts.json"
+        path: service.configPath
         blockLoading: true
         printErrors: false
         watchChanges: true
