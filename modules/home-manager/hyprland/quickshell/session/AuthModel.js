@@ -1,11 +1,8 @@
 .pragma library
 
-var maxFailedScans = 3;
-
 function initial(fingerprintAvailable) {
     return {
         fingerprint: fingerprintAvailable ? "listening" : "off",
-        failedScans: 0,
         fingerprintResponded: false,
         checkingPassword: false,
         unlocked: false,
@@ -25,7 +22,6 @@ function fingerprintMessage(state, text, isError) {
     if (!isError || !/failed to match/i.test(text))
         return state;
     return update(state, {
-        failedScans: state.failedScans + 1,
         fingerprintResponded: true,
         error: "Fingerprint not recognised"
     });
@@ -39,9 +35,8 @@ function fingerprintEnded(state, success) {
         });
     if (state.fingerprint !== "listening")
         return state;
-    const next = state.failedScans >= maxFailedScans ? "exhausted" : state.fingerprintResponded ? "listening" : "off";
     return update(state, {
-        fingerprint: next,
+        fingerprint: state.fingerprintResponded ? "listening" : "off",
         fingerprintResponded: false
     });
 }

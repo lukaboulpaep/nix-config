@@ -28,13 +28,12 @@ TestCase {
         compare(state.unlocked, false);
     }
 
-    function test_three_failed_scans_fall_back_to_password() {
+    function test_fingerprint_can_be_retried_after_many_failed_scans() {
         let state = Auth.initial(true);
-        for (let scan = 0; scan < 3; scan++)
-            state = failScan(state);
-        state = Auth.fingerprintEnded(state, false);
-        compare(state.fingerprint, "exhausted");
-        compare(Auth.hint(state), "Type your password");
+        for (let round = 0; round < 5; round++)
+            state = Auth.fingerprintEnded(failScan(state), false);
+        compare(state.fingerprint, "listening");
+        compare(Auth.hint(state), "Touch the sensor or type your password");
     }
 
     function test_timeout_without_scans_keeps_listening() {

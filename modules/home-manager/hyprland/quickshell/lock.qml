@@ -80,7 +80,7 @@ ShellRoot {
 
     Timer {
         id: fingerprintRestart
-        interval: 400
+        interval: 1200
         onTriggered: if (root.auth.fingerprint === "listening" && !fingerprintPam.active)
             fingerprintPam.start()
     }

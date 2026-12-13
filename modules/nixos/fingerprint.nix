@@ -12,7 +12,7 @@ lib.mkIf (hostConfig.fingerprint or false) {
     greetd.fprintAuth = false;
     login.fprintAuth = false;
     desktop-lock-fingerprint.text = ''
-      auth required ${config.services.fprintd.package}/lib/security/pam_fprintd.so max-tries=3 timeout=30
+      auth required ${config.services.fprintd.package}/lib/security/pam_fprintd.so max-tries=1 timeout=30
       account required pam_permit.so
     '';
   };
