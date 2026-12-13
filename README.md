@@ -54,6 +54,9 @@ closing the lid), `sudo` and admin prompts accept an enrolled fingerprint.
 Enroll fingers from Settings → Fingerprints. Set `fingerprint = true` in
 `lib/inventory.nix` only for hosts with a reader.
 
+Sign in to Proton Pass once with `pass-cli login`; the Vicinae Proton Pass
+commands share that session.
+
 ## MacBook
 
 The scaffold is inactive and serves as a placeholder for the future.

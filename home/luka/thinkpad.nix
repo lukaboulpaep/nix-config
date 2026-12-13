@@ -11,6 +11,7 @@
     ../../modules/home-manager/ghostty.nix
     ../../modules/home-manager/multiplexer/tmux.nix
     ../../modules/home-manager/firefox.nix
+    ../../modules/home-manager/proton-pass.nix
   ];
   home.homeDirectory = "/home/${user.name}";
 

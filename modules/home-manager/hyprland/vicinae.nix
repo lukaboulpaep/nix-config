@@ -65,7 +65,8 @@ let
     providers = {
       raycast-compat.enabled = false;
       core.entrypoints.store.enabled = false;
-    };
+    }
+    // config.desktop.vicinae.providers;
   };
 
   # Vicinae replaces whole sections when merging overrides, so one file holds
@@ -112,35 +113,43 @@ let
   };
 in
 {
-  home.packages = [ pkgs.vicinae ];
-
-  xdg.dataFile = lib.mapAttrs' (
-    mode: palette:
-    lib.nameValuePair "vicinae/themes/desktop-${mode}.toml" { source = themeFile mode palette; }
-  ) theme.palettes;
-
-  systemd.user.services.vicinae = {
-    Unit.Description = "Vicinae launcher";
-    Service = {
-      Environment = [ "VICINAE_OVERRIDES=%S/vicinae/overrides.json" ];
-      ExecStartPre = lib.getExe writeOverrides;
-      ExecStart = "${lib.getExe pkgs.vicinae} server --replace";
-      Restart = "on-failure";
-      RestartSec = 2;
-    };
+  options.desktop.vicinae.providers = lib.mkOption {
+    type = json.type;
+    default = { };
+    description = "Vicinae provider settings, such as extension preferences, keyed by provider id.";
   };
 
-  systemd.user.services.vicinae-theme = {
-    Unit.Description = "Follow the desktop theme in Vicinae";
-    Service = {
-      Type = "oneshot";
-      ExecStart = lib.getExe writeOverrides;
-    };
-  };
+  config = {
+    home.packages = [ pkgs.vicinae ];
 
-  systemd.user.paths.vicinae-theme = {
-    Unit.Description = "Watch the desktop theme for Vicinae";
-    Path.PathChanged = "%S/desktop-theme/mode";
-    Install.WantedBy = [ "default.target" ];
+    xdg.dataFile = lib.mapAttrs' (
+      mode: palette:
+      lib.nameValuePair "vicinae/themes/desktop-${mode}.toml" { source = themeFile mode palette; }
+    ) theme.palettes;
+
+    systemd.user.services.vicinae = {
+      Unit.Description = "Vicinae launcher";
+      Service = {
+        Environment = [ "VICINAE_OVERRIDES=%S/vicinae/overrides.json" ];
+        ExecStartPre = lib.getExe writeOverrides;
+        ExecStart = "${lib.getExe pkgs.vicinae} server --replace";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+    };
+
+    systemd.user.services.vicinae-theme = {
+      Unit.Description = "Follow the desktop theme in Vicinae";
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe writeOverrides;
+      };
+    };
+
+    systemd.user.paths.vicinae-theme = {
+      Unit.Description = "Watch the desktop theme for Vicinae";
+      Path.PathChanged = "%S/desktop-theme/mode";
+      Install.WantedBy = [ "default.target" ];
+    };
   };
 }

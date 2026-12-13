@@ -36,7 +36,7 @@ let
     runtimeInputs = [ pkgs.systemd ];
     text = ''
       systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_ID
-      systemctl --user start quickshell.service vicinae.service hypridle.service
+      systemctl --user start quickshell.service vicinae.service hypridle.service clipboard-expiry.service
     '';
   };
 in
@@ -45,6 +45,7 @@ in
     ../desktop-theme.nix
     ./vicinae.nix
     ./session.nix
+    ./clipboard
   ];
 
   home.packages = [

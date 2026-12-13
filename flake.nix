@@ -52,7 +52,12 @@
               user = inventory.user // {
                 name = hostConfig.userName;
               };
-              inherit (unstable) claude-code neovim;
+              inherit (unstable)
+                claude-code
+                neovim
+                proton-pass
+                proton-pass-cli
+                ;
               inherit mattpocock-skills;
             };
             users.${hostConfig.userName} = import hostConfig.homeModule;
