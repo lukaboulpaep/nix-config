@@ -49,8 +49,8 @@ sudo nixos-rebuild boot --flake .#thinkpad && systemctl reboot
 ```
 
 The first login after boot needs your password, which also unlocks the
-keyring. Afterwards, the lock screen (`SUPER + L`, the power button, or
-closing the lid), `sudo` and admin prompts accept an enrolled fingerprint.
+keyring. Afterwards, the lock screen (`SUPER + L` or closing the
+lid), `sudo` and admin prompts accept an enrolled fingerprint.
 Enroll fingers from Settings → Fingerprints. Set `fingerprint = true` in
 `lib/inventory.nix` only for hosts with a reader.
 

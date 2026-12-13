@@ -77,7 +77,6 @@ in
   security.pam.services.desktop-lock.fprintAuth = false;
 
   services.logind.settings.Login = {
-    HandlePowerKey = "lock";
     HandleLidSwitch = "suspend";
     HandleLidSwitchExternalPower = "suspend";
     HandleLidSwitchDocked = "ignore";
