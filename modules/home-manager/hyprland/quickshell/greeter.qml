@@ -17,6 +17,7 @@ ShellRoot {
     property string error: ""
     property int rejections: 0
     property bool layoutRestored: false
+    property bool leaving: false
 
     function submit(password) {
         if (busy)
@@ -73,7 +74,8 @@ ShellRoot {
             root.reject("Wrong password");
         }
         function onReadyToLaunch() {
-            Greetd.launch(["start-hyprland"], [], true);
+            root.leaving = true;
+            launchDelay.start();
         }
         function onError(error) {
             Greetd.cancelSession();
@@ -83,6 +85,12 @@ ShellRoot {
 
     Process {
         id: power
+    }
+
+    Timer {
+        id: launchDelay
+        interval: 450
+        onTriggered: Greetd.launch(["start-hyprland"], [], true)
     }
 
     Variants {
@@ -106,6 +114,7 @@ ShellRoot {
             color: "black"
 
             SessionSurface {
+                id: greeterScreen
                 anchors.fill: parent
                 session: session
                 focused: window.focusedHere
@@ -120,6 +129,13 @@ ShellRoot {
                 onPowerRequested: action => {
                     power.command = ["systemctl", action];
                     power.running = true;
+                }
+                Connections {
+                    target: root
+                    function onLeavingChanged() {
+                        if (root.leaving)
+                            greeterScreen.leave();
+                    }
                 }
             }
         }

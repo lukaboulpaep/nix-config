@@ -67,6 +67,7 @@ hl.config({
         disable_splash_rendering = true,
         background_color = palette.background,
         allow_session_lock_restore = true,
+        session_lock_xray = true,
     },
     binds = {
         -- Alt navigation and window moves stay on the current monitor.

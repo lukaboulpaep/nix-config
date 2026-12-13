@@ -16,7 +16,9 @@ Item {
     property bool fingerprintListening: false
     property string layoutLabel: ""
     property int rejections: 0
+    property real presence: 0
     signal submitted(string password)
+    signal departed
     signal layoutClicked
     signal powerRequested(string action)
 
@@ -32,6 +34,31 @@ Item {
     }
     function shake() {
         shakeAnimation.restart();
+    }
+    function leave() {
+        arrive.stop();
+        departure.start();
+    }
+
+    opacity: presence
+    Component.onCompleted: arrive.start()
+
+    NumberAnimation {
+        id: arrive
+        target: surface
+        property: "presence"
+        to: 1
+        duration: 520
+        easing.type: Easing.OutCubic
+    }
+    NumberAnimation {
+        id: departure
+        target: surface
+        property: "presence"
+        to: 0
+        duration: 420
+        easing.type: Easing.InOutCubic
+        onFinished: surface.departed()
     }
 
     onErrorChanged: if (error)
@@ -57,7 +84,7 @@ Item {
         anchors.fill: parent
         source: wallpaper
         blurEnabled: true
-        blur: 1
+        blur: surface.presence
         blurMax: 64
         saturation: 0.1
         autoPaddingEnabled: false
@@ -89,19 +116,11 @@ Item {
     Item {
         id: content
         anchors.fill: parent
-        opacity: 0
-        Component.onCompleted: opacity = 1
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 450
-                easing.type: Easing.OutCubic
-            }
-        }
 
         Column {
             id: clock
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(parent.height * 0.14)
+            y: Math.round(parent.height * 0.14 - (1 - surface.presence) * 28)
             spacing: 2
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -156,8 +175,10 @@ Item {
                 width: 1
                 color: Qt.rgba(1, 1, 1, 0.08)
             }
+            scale: 0.94 + 0.06 * surface.presence
             transform: Translate {
                 id: shakeOffset
+                y: (1 - surface.presence) * 36
             }
             SequentialAnimation {
                 id: shakeAnimation

@@ -16,6 +16,7 @@ ShellRoot {
     property var auth: Auth.initial(false)
     property string pendingPassword: ""
     property int rejections: 0
+    property bool leaving: false
 
     function submitPassword(password) {
         if (passwordPam.active || auth.unlocked)
@@ -24,12 +25,18 @@ ShellRoot {
         pendingPassword = password;
         passwordPam.start();
     }
+    function unlock() {
+        if (!lock.locked)
+            return;
+        lock.locked = false;
+        Qt.quit();
+    }
     function settle() {
         if (auth.unlocked) {
             fingerprintPam.abort();
             passwordPam.abort();
-            lock.locked = false;
-            Qt.quit();
+            leaving = true;
+            unlockFallback.start();
         } else if (auth.fingerprint === "listening" && !fingerprintPam.active) {
             fingerprintRestart.restart();
         }
@@ -79,6 +86,12 @@ ShellRoot {
     }
 
     Timer {
+        id: unlockFallback
+        interval: 900
+        onTriggered: root.unlock()
+    }
+
+    Timer {
         id: fingerprintRestart
         interval: 1200
         onTriggered: if (root.auth.fingerprint === "listening" && !fingerprintPam.active)
@@ -110,11 +123,13 @@ ShellRoot {
 
         WlSessionLockSurface {
             id: lockSurface
-            color: "black"
+            color: "transparent"
 
             SessionSurface {
+                id: lockScreen
                 anchors.fill: parent
                 session: session
+                onDeparted: root.unlock()
                 focused: lockSurface.screen?.name === root.focusedScreen
                 hint: Auth.hint(root.auth)
                 error: root.auth.error
@@ -124,6 +139,13 @@ ShellRoot {
                 layoutLabel: keyboard.active?.label ?? ""
                 onLayoutClicked: keyboard.next()
                 onSubmitted: password => root.submitPassword(password)
+                Connections {
+                    target: root
+                    function onLeavingChanged() {
+                        if (root.leaving)
+                            lockScreen.leave();
+                    }
+                }
             }
         }
     }
