@@ -33,8 +33,12 @@ let
   };
   startBar = pkgs.writeShellApplication {
     name = "desktop-bar-start";
-    runtimeInputs = [ pkgs.systemd ];
+    runtimeInputs = [
+      pkgs.systemd
+      pkgs.gnome-keyring
+    ];
     text = ''
+      gnome-keyring-daemon --start --components=secrets > /dev/null || true
       systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_ID
       systemctl --user start quickshell.service vicinae.service hypridle.service clipboard-expiry.service
     '';
