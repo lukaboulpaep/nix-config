@@ -68,6 +68,7 @@ hl.config({
         background_color = palette.background,
         allow_session_lock_restore = true,
         session_lock_xray = true,
+        focus_on_activate = true,
     },
     binds = {
         -- Alt navigation and window moves stay on the current monitor.
