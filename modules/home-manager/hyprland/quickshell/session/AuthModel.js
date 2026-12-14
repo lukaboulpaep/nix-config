@@ -47,12 +47,6 @@ function fingerprintFound(state) {
     });
 }
 
-function fingerprintUnavailable(state) {
-    return update(state, {
-        fingerprint: "off"
-    });
-}
-
 function passwordSubmitted(state) {
     return update(state, {
         checkingPassword: true,

@@ -82,7 +82,10 @@ ShellRoot {
             root.auth = Auth.fingerprintEnded(root.auth, result === PamResult.Success);
             root.settle();
         }
-        onError: root.auth = Auth.fingerprintUnavailable(root.auth)
+        onError: {
+            root.auth = Auth.fingerprintEnded(root.auth, false);
+            root.settle();
+        }
     }
 
     Timer {

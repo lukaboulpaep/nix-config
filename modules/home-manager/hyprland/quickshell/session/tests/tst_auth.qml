@@ -84,10 +84,4 @@ TestCase {
             state = Auth.fingerprintEnded(Auth.fingerprintMessage(state, "Verification timed out", false), false);
         compare(state.fingerprint, "listening");
     }
-
-    function test_fingerprint_hardware_loss_falls_back_to_password() {
-        const state = Auth.fingerprintUnavailable(Auth.initial(true));
-        compare(state.fingerprint, "off");
-        compare(Auth.hint(state), "Type your password");
-    }
 }
