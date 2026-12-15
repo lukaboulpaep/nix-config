@@ -91,8 +91,25 @@
     };
   };
 
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    config = {
+      global.hide_env_diff = true;
+      whitelist.prefix = [
+        "/etc/nixos"
+        "${config.home.homeDirectory}/Documents"
+      ];
+    };
+  };
+
   programs.git = {
     enable = true;
+    ignores = [
+      ".direnv/"
+      ".envrc.local"
+      "**/.claude/.cc-writes/"
+    ];
     settings = {
       user = {
         name = user.fullName;

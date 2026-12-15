@@ -47,6 +47,7 @@
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
+            backupFileExtension = "before-home-manager";
             extraSpecialArgs = {
               inherit hostConfig;
               user = inventory.user // {

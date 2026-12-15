@@ -3,6 +3,7 @@
   imports = [
     ../../modules/home-manager/development.nix
     ../../modules/home-manager/neovim/default.nix
+    ../../modules/home-manager/shell.nix
   ];
 
   home.username = user.name;
