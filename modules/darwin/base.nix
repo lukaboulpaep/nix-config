@@ -6,5 +6,9 @@
     "nix-command"
     "flakes"
   ];
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    enableGlobalCompInit = false;
+  };
+  environment.pathsToLink = [ "/share/zsh" ];
 }

@@ -12,6 +12,18 @@ NixOS on a ThinkPad machine, with a shared Home Manager environment and a future
 - `pkgs/`: packages that nixpkgs does not provide.
 - `assets/`: fonts, profile pictures, and wallpapers.
 
+## Project dev shells
+
+Entering a repo with an `.envrc` loads its tools through direnv and nix-direnv. Each repo commits a one-line `.envrc`:
+
+```sh
+echo 'use flake' > .envrc
+```
+
+Repos under `/etc/nixos` and `~/Documents` load without `direnv allow`, so clone third-party repos elsewhere. Keep secret values out of `.envrc`: look them up with `pass-cli`, or put personal values in the globally ignored `.envrc.local` and add `source_env_if_exists .envrc.local` to `.envrc`.
+
+On the first switch, Home Manager renames dotfiles it takes over, such as `~/.zshrc`, with a `.before-home-manager` suffix.
+
 ## ThinkPad
 
 Keep this repository at `/etc/nixos`; the desktop configuration links directly
