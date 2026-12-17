@@ -7,6 +7,7 @@
     ../../modules/nixos/login.nix
     ../../modules/nixos/fingerprint.nix
     ../../modules/nixos/albion-online.nix
+    ../../modules/nixos/podman.nix
   ];
 
   users.users.${user.name} = {
