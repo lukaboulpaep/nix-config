@@ -53,7 +53,8 @@ def lua(value):
 
 
 def monitors():
-    raw = json.loads(hypr("-j", "monitors", "all"))
+    # Hyprland adds FALLBACK, a headless placeholder, while no output is enabled.
+    raw = [m for m in json.loads(hypr("-j", "monitors", "all")) if m["name"] != "FALLBACK"]
     names_by_id = {str(m.get("id")): m["name"] for m in raw}
     result = []
     identities = ["|".join(str(m.get(k, "")).strip() for k in ("make", "model", "serial")) for m in raw]
@@ -346,21 +347,29 @@ def place_workspaces(targets, workspaces, active=None, defaults=None):
         hypr("eval", "\n".join(lines))
 
 
-def save_monitor_rules():
+def monitor_rules_path():
     # Session-local: a later login must discover its own outputs. Loading these
     # rules with the main config prevents a reload from waking a closed laptop.
     instance = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if not instance or not runtime:
+    return Path(runtime) / "hypr" / instance / "desktop-monitors.lua" if instance and runtime else None
+
+
+def write_monitor_rules(path, code):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text("\n".join(code) + "\n")
+    temporary.replace(path)
+
+
+def save_monitor_rules():
+    path = monitor_rules_path()
+    if not path:
         return
-    path = Path(runtime) / "hypr" / instance / "desktop-monitors.lua"
     code = []
     for d in monitors():
         mirror = d["mirror"] if d["mirror"] not in ("none", "", None) else ""
         code.append("hl.monitor(" + lua(monitor_spec(d, d, mirror, d["disabled"])) + ")")
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text("\n".join(code) + "\n")
-    temporary.replace(path)
+    write_monitor_rules(path, code)
 
 
 def apply_rules(code):
@@ -385,16 +394,23 @@ def restore(snapshot):
     previous = [d for d in snapshot["displays"] if d["name"] in available]
     # Bring source outputs back before restoring mirrors.
     previous.sort(key=lambda d: d["mirror"] not in ("none", "", None))
-    code = []
+    outputs = []
     for d in previous:
         mirror = d["mirror"] if d["mirror"] in available else ""
-        code.append("hl.monitor(" + lua(monitor_spec(d, d, mirror, d["disabled"])) + ")")
+        outputs.append("hl.monitor(" + lua(monitor_spec(d, d, mirror, d["disabled"])) + ")")
     if not any(not d["disabled"] and d["mirror"] in ("none", "", None) for d in previous):
         # The old source may have been unplugged during the trial.
         remaining = monitors()
         if remaining:
             d = remaining[0]
-            code.append("hl.monitor(" + lua(monitor_spec(d, {"x": 0, "y": 0})) + ")")
+            outputs.append("hl.monitor(" + lua(monitor_spec(d, {"x": 0, "y": 0})) + ")")
+    if all(d["disabled"] for d in monitors()):
+        # Hyprland applies new monitor rules before rendering a frame, so with
+        # every output off they wait for a hotplug. A reload applies them now.
+        if path := monitor_rules_path():
+            write_monitor_rules(path, outputs)
+        hypr("reload")
+    code = list(outputs)
     rules = snapshot.get("workspaceRules", [snapshot.get("workspaceRule") or {"workspace": "1", "monitor": "", "default": False}])
     for key in snapshot.get("managedWorkspaces", []):
         if not any(rule["workspace"] == key for rule in rules):

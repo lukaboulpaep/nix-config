@@ -239,6 +239,44 @@ class ReloadTests(unittest.TestCase):
                 self.assertIn('["mirror"]="eDP-1"', rules)
                 self.assertFalse((directory / "desktop-monitors.tmp").exists())
 
+    def test_restore_without_enabled_outputs_wakes_panel_through_reload(self):
+        with tempfile.TemporaryDirectory() as runtime:
+            directory = Path(runtime) / "hypr" / "test-session"
+            directory.mkdir(parents=True)
+            panel = display("eDP-1", True)
+            displays = [dict(panel, disabled=True)]
+            calls = []
+
+            def compositor(*args):
+                if args[0] == "reload":
+                    calls.append(("reload", (directory / "desktop-monitors.lua").read_text()))
+                    displays[0]["disabled"] = False
+                else:
+                    calls.append(args[0])
+                return "ok"
+            with patch.dict(mod.os.environ, {"XDG_RUNTIME_DIR": runtime,
+                                             "HYPRLAND_INSTANCE_SIGNATURE": "test-session"}), \
+                 patch.object(mod, "monitors", side_effect=lambda: copy.deepcopy(displays)), \
+                 patch.object(mod, "hypr", side_effect=compositor), patch.object(mod.time, "sleep"):
+                mod.restore({"displays": [panel]})
+            reload = next(call for call in calls if call[0] == "reload")
+            self.assertLess(calls.index(reload), calls.index("eval"))
+            self.assertIn('["output"]="eDP-1"', reload[1])
+            self.assertIn('["disabled"]=false', reload[1])
+
+    def test_restore_with_an_enabled_output_does_not_reload(self):
+        displays = [display("eDP-1", True), display("DP-5", x=1920)]
+        with patch.object(mod, "monitors", return_value=displays), \
+             patch.object(mod, "hypr", return_value="ok") as hypr, patch.object(mod.time, "sleep"):
+            mod.restore({"displays": displays})
+        self.assertNotIn(("reload",), [call.args for call in hypr.call_args_list])
+
+    def test_fallback_placeholder_is_not_a_display(self):
+        raw = [{"id": -1, "name": "FALLBACK", "disabled": False},
+               {"id": 0, "name": "eDP-1", "disabled": True}]
+        with patch.object(mod, "hypr", return_value=json.dumps(raw)):
+            self.assertEqual([d["name"] for d in mod.monitors()], ["eDP-1"])
+
 
 class TransactionTests(unittest.TestCase):
     def setUp(self):
