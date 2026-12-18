@@ -42,7 +42,8 @@ let
       systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_ID
       systemctl --user reset-failed xdg-desktop-portal.service xdg-desktop-portal-gtk.service xdg-desktop-portal-hyprland.service || true
       systemctl --user restart xdg-desktop-portal-hyprland.service xdg-desktop-portal-gtk.service xdg-desktop-portal.service || true
-      systemctl --user start quickshell.service vicinae.service hypridle.service clipboard-expiry.service
+      systemctl --user restart hypridle.service
+      systemctl --user start quickshell.service vicinae.service clipboard-expiry.service
     '';
   };
 in
